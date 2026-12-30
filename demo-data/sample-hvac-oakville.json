@@ -1,0 +1,26 @@
+{
+  "shop": {
+    "name": "Oakridge Comfort & HVAC",
+    "region": "Halton & Peel, ON",
+    "service_areas": ["Oakville", "Burlington", "Milton", "Mississauga", "Brampton"],
+    "currency": "CAD",
+    "hst_rate": 0.13
+  },
+  "lead": {
+    "job_type": "Mid-efficiency furnace replacement + smart thermostat",
+    "postal_code": "L6H 2P1",
+    "source": "missed_call_sms"
+  },
+  "quote": {
+    "line_items": [
+      { "item": "High-efficiency furnace unit & install", "amount": 4200.00 },
+      { "item": "Sheet metal transition & venting kit", "amount": 450.00 },
+      { "item": "Smart thermostat setup", "amount": 250.00 }
+    ],
+    "subtotal": 4900.00,
+    "hst_amount": 637.00,
+    "total": 5537.00,
+    "deposit_percent": 25,
+    "deposit_due": 1384.25
+  }
+}

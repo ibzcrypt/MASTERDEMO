@@ -1,0 +1,8 @@
+{
+  "province": "ON",
+  "currency": "CAD",
+  "hst_rate": 0.13,
+  "regions": ["Halton", "Peel"],
+  "service_areas": ["Oakville", "Burlington", "Milton", "Mississauga", "Brampton"],
+  "default_deposit_percent": 25
+}
