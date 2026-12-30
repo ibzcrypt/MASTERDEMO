@@ -325,7 +325,7 @@
     if (Number.isFinite(sampleSubtotal) && sampleSubtotal > 0 && sampleSubtotal < 1000000 && Number.isFinite(furnace) && furnace > 0 && furnace <= sampleSubtotal) {
       basePrices = { Good: furnace, Better: sampleSubtotal, Best: sampleSubtotal + 1200 };
     }
-    const configuredDeposit = Number(config?.default_deposit_percent);
+    const configuredDeposit = config?.default_deposit_percent;
     if (Number.isFinite(configuredDeposit) && configuredDeposit >= 0 && configuredDeposit <= 100) {
       if (Number($('#deposit').value) === depositDefault) $('#deposit').value = configuredDeposit;
       depositDefault = configuredDeposit;
