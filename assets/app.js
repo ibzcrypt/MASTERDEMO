@@ -288,7 +288,73 @@
     filter = settings.city;
     applySettings(); saveSettings(); renderReviews(); calculate();
   });
+  const chatPanel = $('#chat-panel');
+  const chatToggle = $('#chat-toggle');
+  const chatLog = $('#chat-log');
+  const chatInput = $('#chat-input');
+  let chatLastFocus = null;
+  const chatReplies = {
+    safety: 'Safety first: if you smell gas, a CO alarm is sounding, anyone feels unwell, or there is smoke or fire, leave right away and call 911 from a safe location. Shut off the gas only if it is safe and you know how — never delay leaving to do it. For no heat or other urgent problems, call emergency dispatch (911 for active danger). This demo cannot call or dispatch anyone.',
+    quote: 'Estimates are in CAD. Ontario HST is applied once, at 13% of the subtotal. Any rebate or promo comes off after tax (total = subtotal + HST − rebate), with no compounding. Demo rebate eligibility is not verified.',
+    intake: 'Thanks — this is the Halton & Peel intake demo. To continue, set your service and city in the estimator, then choose “Continue with this estimate” to prepare a quote/booking brief with your preferred arrival window. Nothing is booked or sent.'
+  };
+  function chatReply(message) {
+    const isSafety = /\b(no[ -]heat(ing)?|(furnace|heat|heating|heater|boiler)\b.{0,20}\b(broken|broke|dead|out|off|stopped|not working|isn['’]?t working|won['’]?t (start|turn on))|gas|carbon monoxide|co|smoke|fire)\b/i.test(message);
+    const isQuote = /\b(quot(e|es|ation)|hst|tax(es)?|rebates?|promos?|price|pricing|cost|estimate)\b/i.test(message);
+    const replies = [];
+    if (isSafety) replies.push(chatReplies.safety);
+    if (isQuote) replies.push(chatReplies.quote);
+    return replies.join('\n\n') || chatReplies.intake;
+  }
+  function addChatMessage(author, text) {
+    const message = document.createElement('p');
+    message.className = `chat-message chat-${author}`;
+    const label = document.createElement('strong');
+    label.textContent = author === 'user' ? 'You' : 'Demo assistant';
+    message.append(label, text);
+    chatLog.append(message);
+    chatLog.scrollTop = author === 'user' ? chatLog.scrollHeight : message.offsetTop - chatLog.offsetTop;
+  }
+  function sendChat(text) {
+    const message = text.trim();
+    if (!message) return;
+    addChatMessage('user', message);
+    addChatMessage('bot', chatReply(message));
+  }
+  function resetChat() {
+    chatLog.replaceChildren();
+    chatInput.value = '';
+    addChatMessage('bot', 'Hi! Ask about quotes, HST, booking or a no-heat issue. For gas smells or CO alarms, leave and call 911.');
+  }
+  function openChat() {
+    chatLastFocus = document.activeElement;
+    chatPanel.hidden = false;
+    chatToggle.setAttribute('aria-expanded', 'true');
+    chatInput.focus();
+  }
+  function closeChat() {
+    chatPanel.hidden = true;
+    chatToggle.setAttribute('aria-expanded', 'false');
+    const target = chatLastFocus && chatLastFocus.isConnected && chatLastFocus !== document.body ? chatLastFocus : chatToggle;
+    target.focus();
+  }
+  chatToggle.addEventListener('click', () => (chatPanel.hidden ? openChat() : closeChat()));
+  $('#chat-close').addEventListener('click', closeChat);
+  document.addEventListener('keydown', event => {
+    // Modal dialogs handle their own Escape.
+    if (event.key !== 'Escape' || chatPanel.hidden || $('dialog[open]')) return;
+    event.preventDefault();
+    closeChat();
+  });
+  $$('.chat-chips button').forEach(button => button.addEventListener('click', () => sendChat(button.dataset.prompt)));
+  $('#chat-form').addEventListener('submit', event => {
+    event.preventDefault();
+    sendChat(chatInput.value);
+    chatInput.value = '';
+    chatInput.focus();
+  });
   $('#reset').addEventListener('click', () => {
+    resetChat();
     settings = { ...defaults };
     try { localStorage.removeItem(storageKey); } catch (_) { /* Storage is optional. */ }
     $('#service').value = 'Furnaces';
@@ -341,5 +407,6 @@
   $('#year').textContent = new Date().getFullYear();
   renderReviews();
   calculate();
+  resetChat();
   loadData();
 })();
