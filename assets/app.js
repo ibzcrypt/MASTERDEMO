@@ -315,12 +315,40 @@
     chatLog.append(message);
     chatLog.scrollTop = author === 'user' ? chatLog.scrollHeight : message.offsetTop - chatLog.offsetTop;
   }
-  function sendChat(text) {
-    const message = text.trim();
-    if (!message) return;
-    addChatMessage('user', message);
+  const HALTONPEAK_API_URL = 'https://haltonpeak-chat-api.ibzcrypt.workers.dev';
+
+async function sendChat(text) {
+  const message = text.trim();
+  if (!message) return;
+
+  addChatMessage('user', message);
+
+  const cityEl = document.querySelector('#city');
+  const city = cityEl && cityEl.value ? cityEl.value : 'Halton/Peel';
+
+  try {
+    const res = await fetch(HALTONPEAK_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message,
+        city,
+        brandName: 'HaltonPeak Climate Co.'
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data?.reply) {
+      throw new Error(data?.error || 'Worker error');
+    }
+
+    addChatMessage('bot', data.reply);
+  } catch (err) {
+    console.warn('Worker unavailable, using fallback reply:', err);
     addChatMessage('bot', chatReply(message));
   }
+}
+
   function resetChat() {
     chatLog.replaceChildren();
     chatInput.value = '';
